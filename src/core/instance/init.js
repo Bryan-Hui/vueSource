@@ -1,5 +1,3 @@
-/* @flow */
-
 import config from '../config'
 import { initProxy } from './proxy'
 import { initState } from './state'
@@ -12,10 +10,10 @@ import { extend, mergeOptions, formatComponentName } from '../util/index'
 
 let uid = 0  // 实例或组件的唯一id
 
-export function initMixin(Vue: Class<Component>) {
-  Vue.prototype._init = function (options?: Object) {  // 初始化实例或组件，参数是options
+export function initMixin(Vue) {
+  Vue.prototype._init = function (options) {  // 初始化实例或组件，参数是options
     // debugger
-    const vm: Component = this  // 保存当前实例
+    const vm = this  // 保存当前实例
     // a uid
     vm._uid = uid++  // 给实例分配唯一id，自增
 
@@ -76,7 +74,7 @@ export function initMixin(Vue: Class<Component>) {
 }
 
 //初始化内部组件
-export function initInternalComponent(vm: Component, options: InternalComponentOptions) {
+export function initInternalComponent(vm, options) {
   const opts = vm.$options = Object.create(vm.constructor.options)  // 以构造函数options为原型创建opts，比动态合并快
   // doing this because it's faster than dynamic enumeration.
   const parentVnode = options._parentVnode  // 父vnode，即组件标签对应的vnode
@@ -112,7 +110,7 @@ export function initInternalComponent(vm: Component, options: InternalComponentO
 //   Ctor.superOptions —— 创建子类时父类的 options 快照（用于检测变化）
 //   Ctor.extendOptions —— 创建子类时传入的扩展选项（如 { data, methods, ... }）
 //   Ctor.sealedOptions —— 创建子类时 options 的密封快照（用于检测运行时的修改）
-export function resolveConstructorOptions(Ctor: Class<Component>) {
+export function resolveConstructorOptions(Ctor) {
   let options = Ctor.options  // 获取构造函数的options，根Vue的在initGlobalAPI中初始化，包含{components, directives, filters, _base}；子类的在Vue.extend中生成
 
   if (Ctor.super) {  // 检查是否为子类（有super属性说明是通过Vue.extend创建的），根Vue的super为undefined，不会进入此分支
@@ -149,7 +147,7 @@ export function resolveConstructorOptions(Ctor: Class<Component>) {
 //   SubVue.options.components.MyComp = {...}  // 运行时直接修改
 //   → resolveModifiedOptions 会返回 { components: { MyComp: {...} } }
 // 返回：被修改的选项对象，如果没有修改则返回 undefined
-function resolveModifiedOptions(Ctor: Class<Component>): ?Object {
+function resolveModifiedOptions(Ctor) {
   let modified  // 存储被修改的选项，延迟创建
   const latest = Ctor.options           // 当前的options（可能已被运行时修改）
   const sealed = Ctor.sealedOptions     // extend时保存的密封快照
