@@ -1,5 +1,3 @@
-/* @flow */
-
 import config from '../config'
 import Watcher from '../observer/watcher'
 import { mark, measure } from '../util/perf'
@@ -18,10 +16,10 @@ import {
   invokeWithErrorHandling
 } from '../util/index'
 
-export let activeInstance: any = null  // 当前正在更新的组件实例，用于父子组件更新时的上下文
-export let isUpdatingChildComponent: boolean = false  // 标记是否正在更新子组件，用于某些判断逻辑
+export let activeInstance = null  // 当前正在更新的组件实例，用于父子组件更新时的上下文
+export let isUpdatingChildComponent = false  // 标记是否正在更新子组件，用于某些判断逻辑
 
-export function setActiveInstance(vm: Component) {
+export function setActiveInstance(vm) {
   const prevActiveInstance = activeInstance  // 保存上一个活动实例
   activeInstance = vm  // 将当前实例设为活动实例
   return () => {  // 返回恢复函数，调用后还原上一个活动实例
@@ -29,7 +27,7 @@ export function setActiveInstance(vm: Component) {
   }
 }
 
-export function initLifecycle (vm: Component) {
+export function initLifecycle (vm) {
   const options = vm.$options  // 取出合并后的选项
 
   // locate first non-abstract parent
@@ -55,10 +53,10 @@ export function initLifecycle (vm: Component) {
   vm._isBeingDestroyed = false  // 是否正在销毁中，初始为 false
 }
 
-export function lifecycleMixin (Vue: Class<Component>) {
+export function lifecycleMixin (Vue) {
   //更新vue实例的虚拟dom和实际dom
-  Vue.prototype._update = function (vnode: VNode, hydrating?: boolean) {  // _update 负责将 vnode 转为真实 DOM
-    const vm: Component = this  // 当前组件实例
+  Vue.prototype._update = function (vnode, hydrating) {  // _update 负责将 vnode 转为真实 DOM
+    const vm = this  // 当前组件实例
     const prevEl = vm.$el  // 旧的真实 DOM 元素
     const prevVnode = vm._vnode  // 旧的 vnode（组件自身的渲染 vnode）
     const restoreActiveInstance = setActiveInstance(vm)  // 设置当前实例为活动实例，拿到恢复函数
@@ -92,14 +90,14 @@ export function lifecycleMixin (Vue: Class<Component>) {
   }
 
   Vue.prototype.$forceUpdate = function () {  // 强制更新实例
-    const vm: Component = this  // 当前实例
+    const vm = this  // 当前实例
     if (vm._watcher) {  // 如果有渲染 watcher
       vm._watcher.update()  // 手动触发 watcher 更新
     }
   }
 
   Vue.prototype.$destroy = function () {  // 销毁实例
-    const vm: Component = this  // 当前实例
+    const vm = this  // 当前实例
     if (vm._isBeingDestroyed) {  // 如果已经在销毁中，直接返回，防止重复销毁
       return
     }
@@ -152,10 +150,10 @@ export function lifecycleMixin (Vue: Class<Component>) {
 }
 
 export function mountComponent (  // 挂载组件：创建渲染 watcher，执行首次渲染
-  vm: Component,
-  el: ?Element,
-  hydrating?: boolean
-): Component {
+  vm,
+  el,
+  hydrating
+) {
   vm.$el = el  // 挂载的目标 DOM 元素
   if (!vm.$options.render) {  // 如果没有 render 函数
     vm.$options.render = createEmptyVNode  // 设置一个空 vnode 作为默认 render
@@ -226,11 +224,11 @@ export function mountComponent (  // 挂载组件：创建渲染 watcher，执�
 }
 
 export function updateChildComponent (  // 更新子组件：父组件更新时，同步 props、事件、插槽等到子组件
-  vm: Component,
-  propsData: ?Object,
-  listeners: ?Object,
-  parentVnode: MountedComponentVNode,
-  renderChildren: ?Array<VNode>
+  vm,
+  propsData,
+  listeners,
+  parentVnode,
+  renderChildren
 ) {
   if (process.env.NODE_ENV !== 'production') {  // 非生产环境
     isUpdatingChildComponent = true  // 标记正在更新子组件
@@ -277,7 +275,7 @@ export function updateChildComponent (  // 更新子组件：父组件更新时�
     const propKeys = vm.$options._propKeys || []  // props 的 key 列表
     for (let i = 0; i < propKeys.length; i++) {  // 遍历所有 prop
       const key = propKeys[i]  // 当前 prop 的 key
-      const propOptions: any = vm.$options.props // wtf flow?
+      const propOptions = vm.$options.props // wtf flow?
       props[key] = validateProp(key, propOptions, propsData, vm)  // 校验并设置 prop 值
     }
     toggleObserving(true)  // 重新开启响应式观察
@@ -309,7 +307,7 @@ function isInInactiveTree (vm) {  // 判断组件是否处于非激活的 keep-a
   return false  // 所有祖先都激活，返回 false
 }
 
-export function activateChildComponent (vm: Component, direct?: boolean) {  // 激活 keep-alive 中的组件
+export function activateChildComponent (vm, direct) {  // 激活 keep-alive 中的组件
   if (direct) {  // 如果是直接激活（最外层调用）
     vm._directInactive = false  // 清除直接非激活标记
     if (isInInactiveTree(vm)) {  // 如果在非激活树中
@@ -327,7 +325,7 @@ export function activateChildComponent (vm: Component, direct?: boolean) {  // �
   }
 }
 
-export function deactivateChildComponent (vm: Component, direct?: boolean) {  // 停用 keep-alive 中的组件
+export function deactivateChildComponent (vm, direct) {  // 停用 keep-alive 中的组件
   if (direct) {  // 如果是直接停用（最外层调用）
     vm._directInactive = true  // 标记为直接非激活
     if (isInInactiveTree(vm)) {  // 如果已经在非激活树中
@@ -343,7 +341,7 @@ export function deactivateChildComponent (vm: Component, direct?: boolean) {  //
   }
 }
 
-export function callHook (vm: Component, hook: string) {  // 调用生命周期钩子函数
+export function callHook (vm, hook) {  // 调用生命周期钩子函数
   // #7573 disable dep collection when invoking lifecycle hooks
   pushTarget()  // 压入 undefined target，防止钩子执行时收集依赖
   const handlers = vm.$options[hook]  // 从选项中取出对应钩子的处理函数数组
