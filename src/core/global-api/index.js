@@ -1,5 +1,3 @@
-/* @flow */
-
 import config from '../config'
 import { initUse } from './use'
 import { initMixin } from './mixin'
@@ -18,7 +16,7 @@ import {
   defineReactive
 } from '../util/index'
 
-export function initGlobalAPI (Vue: GlobalAPI) {
+export function initGlobalAPI (Vue) {
   // config
   const configDef = {}
   configDef.get = () => config
@@ -46,7 +44,7 @@ export function initGlobalAPI (Vue: GlobalAPI) {
   Vue.nextTick = nextTick
 
   // 2.6 explicit observable API
-  Vue.observable = <T>(obj: T): T => {
+  Vue.observable = obj => {
     observe(obj)
     return obj
   }
