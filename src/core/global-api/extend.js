@@ -1,5 +1,3 @@
-/* @flow */
-
 import { ASSET_TYPES } from 'shared/constants'
 import { defineComputed, proxy } from '../instance/state'
 import { extend, mergeOptions, validateComponentName } from '../util/index'
@@ -8,7 +6,7 @@ import { extend, mergeOptions, validateComponentName } from '../util/index'
  * 初始化 Vue.extend
  * 作用：给 Vue 添加创建子类的能力，实现基于原型的类继承。
  */
-export function initExtend(Vue: GlobalAPI) {
+export function initExtend(Vue) {
   // Vue 根构造函数的 cid 为 0；子类 cid 从 1 开始自增
   Vue.cid = 0
   let cid = 1
@@ -17,7 +15,7 @@ export function initExtend(Vue: GlobalAPI) {
    * Vue.extend(extendOptions)
    * 基于当前类（Super）创建并返回子类构造函数 Sub。
    */
-  Vue.extend = function (extendOptions: Object): Function {
+  Vue.extend = function (extendOptions) {
     extendOptions = extendOptions || {}
     const Super = this        // 当前父类：Vue 或其子类
     const SuperId = Super.cid // 父类唯一标识
