@@ -1,5 +1,3 @@
-/* @flow */
-
 import { ASSET_TYPES } from 'shared/constants'
 import { isPlainObject, validateComponentName } from '../util/index'
 
@@ -12,7 +10,7 @@ import { isPlainObject, validateComponentName } from '../util/index'
  * ASSET_TYPES（见 src/shared/constants.js）= ['component', 'directive', 'filter']，
  * 三者的注册/读取逻辑高度相似，所以用同一个工厂函数循环生成，避免写三遍。
  */
-export function initAssetRegisters (Vue: GlobalAPI) {
+export function initAssetRegisters (Vue) {
   /**
    * Create asset registration methods.
    */
@@ -38,9 +36,9 @@ export function initAssetRegisters (Vue: GlobalAPI) {
      *   filter    -> options.filters
      */
     Vue[type] = function (
-      id: string,                                  // 资源名，如组件标签名 'my-comp'
-      definition: Function | Object                // 资源定义；不传/为假值表示「读取」
-    ): Function | Object | void {
+      id,                                          // 资源名，如组件标签名 'my-comp'
+      definition                                   // 资源定义；不传/为假值表示「读取」
+    ) {
       // ---------- 读取分支：没有第二个参数 ----------
       if (!definition) {
         // 例如 type='component' 时取 this.options.components[id]
